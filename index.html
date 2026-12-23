@@ -9489,11 +9489,19 @@
         } else {
           ensureHealthyRunningAudio();
         }
-        lastPlaceToneAt = 0;
-        triggerPlaceTone(
-          'Point Nemo',
-          'Ping sent to Point Nemo (48°52.6′S, 123°23.6′W) &mdash; <strong>Nemo Loves You Too</strong>'
-        );
+        const playLoveTone = () => {
+          if (!isEnabled || !ctx || ctx.state !== 'running') return;
+          lastPlaceToneAt = 0;
+          triggerPlaceTone(
+            'Point Nemo',
+            'Ping sent to Point Nemo (48°52.6′S, 123°23.6′W) &mdash; <strong>Nemo Loves You Too</strong>'
+          );
+        };
+        if (ctx && ctx.state !== 'running') {
+          ctx.resume().then(playLoveTone).catch(() => {});
+        } else {
+          playLoveTone();
+        }
       }
 
       function triggerStationBeacon(stationKey, distMi, isManualTap) {
