@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Point Nemo — The Story | thepointnemo.org</title>
+  <meta name="description" content="Welcome to Point Nemo: The Loneliest Place On Earth, by Johnny Go. Full 15-section interactive reader and companion guide for thepointnemo.org." />
+  <style>
+    :root {
+      --bg: #050d17;
+      --bg-card: #0b1929;
+      --bg-card-alt: #0f2238;
+      --border: rgba(125, 211, 252, 0.22);
+      --border-strong: rgba(47, 208, 216, 0.55);
+      --text: #e6f0fa;
+      --muted: #9bb4cd;
+      --cyan: #2fd0d8;
+      --sky: #7dd3fc;
+      --gold: #fde68a;
+      --gold-border: #d97706;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 64px;
+      background: radial-gradient(circle at top, #0d233a 0%, #050d17 45%, #03070d 100%);
+      line-height: 1.72;
+      font-size: 16.5px;
+    }
+
+    .nemo-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(6, 16, 28, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .nemo-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+      color: var(--sky);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nemo-brand .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 8px #22d3ee;
+    }
+
+    .nemo-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .nemo-pills::-webkit-scrollbar { display: none; }
+
+    .nemo-pills .pill {
+      flex: 0 0 auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 35, 58, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nemo-pills .pill-active {
+      background: linear-gradient(180deg, #105568 0%, #0b3c4d 100%);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .nemo-pills .pill-gold {
+      background: rgba(66, 44, 14, 0.85);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .story-hero {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 20px 18px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 5vw, 2.7rem);
+      line-height: 1.15;
+      color: #fff;
+    }
+
+    .subtitle {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      color: var(--sky);
+      font-weight: 600;
+    }
+
+    .byline {
+      margin: 0 0 18px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .bonus-callout {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(16, 85, 104, 0.32);
+      border: 1px solid var(--border-strong);
+      color: #cffafe;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    .jump-bar {
+      max-width: 780px;
+      margin: 14px auto 24px;
+      padding: 0 16px;
+    }
+
+    .jump-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .jump-scroll a {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--sky);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .jump-scroll a:hover,
+    .jump-scroll a:active {
+      background: var(--bg-card-alt);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    article.chapter {
+      scroll-margin-top: 66px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .chapter-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    article.chapter h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.25rem, 3.6vw, 1.65rem);
+      line-height: 1.25;
+      color: #fff;
+    }
+
+    article.chapter h3 {
+      margin: 22px 0 8px;
+      font-size: 1.1rem;
+      color: var(--gold);
+      border-bottom: 1px solid rgba(253, 230, 138, 0.2);
+      padding-bottom: 4px;
+    }
+
+    article.chapter p {
+      margin: 0 0 14px;
+      color: var(--text);
+    }
+
+    article.chapter ul,
+    article.chapter ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    article.chapter li {
+      margin-bottom: 8px;
+    }
+
+    article.chapter a {
+      color: var(--cyan);
+    }
+
+    .audio-slot {
+      margin: 10px 0 18px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(5, 13, 23, 0.65);
+      border: 1px dashed rgba(125, 211, 252, 0.35);
+    }
+
+    .audio-slot-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .audio-slot audio {
+      width: 100%;
+      height: 36px;
+    }
+
+    .chapter-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chapter-nav a {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 35, 58, 0.9);
+      border: 1px solid var(--border);
+      color: var(--sky);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .story-footer {
+      max-width: 780px;
+      margin: 30px auto 0;
+      padding: 0 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .back-home-btn {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 11px 26px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #105568 0%, #0b3c4d 100%);
+      border: 1.5px solid var(--cyan);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .audio-coming-soon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 35, 58, 0.85);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      color: #9bb4cd;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="nemo-topbar">
+    <a href="/" class="nemo-brand"><span class="dot"></span> POINT NEMO</a>
+    <nav class="nemo-pills" aria-label="Primary sections">
+      <a href="/#map" class="pill">Map</a>
+      <a href="/#peg-game" class="pill pill-gold">★ Holiday Peg Game</a>
+      <a href="/story.html" class="pill pill-active">Story</a>
+      <a href="/#nemo-birthday-panel" class="pill">🎂 Nemo Day</a>
+      <a href="/#bloop" class="pill">The Bloop</a>
+      <a href="/#reentry" class="pill">Re-Entry</a>
+      <a href="/#ledger" class="pill">Ledger</a>
+      <a href="/#library" class="pill">Library</a>
+    </nav>
+  </header>
+
+  <section class="story-hero">
+    <div class="eyebrow">ThePointNemo.org Companion Book</div>
+    <h1>WELCOME TO POINT NEMO</h1>
+    <p class="subtitle">The Loneliest Place On Earth</p>
+    <p class="byline">By Johnny Go</p>
+    <a href="#ch-14" class="bonus-callout">Don't forget to read Chapter 14 — Bonus Guide: How to Explore thepointnemo.org →</a>
+  </section>
+
+  <div class="jump-bar">
+    <div class="jump-scroll" aria-label="Jump to chapter">
+      <a href="#ch-00">Ch 00</a>
+      <a href="#ch-01">Ch 1</a>
+      <a href="#ch-02">Ch 2</a>
+      <a href="#ch-03">Ch 3</a>
+      <a href="#ch-04">Ch 4</a>
+      <a href="#ch-05">Ch 5</a>
+      <a href="#ch-06">Ch 6</a>
+      <a href="#ch-07">Ch 7</a>
+      <a href="#ch-08">Ch 8</a>
+      <a href="#ch-09">Ch 9</a>
+      <a href="#ch-10">Ch 10</a>
+      <a href="#ch-11">Ch 11</a>
+      <a href="#ch-12">Ch 12</a>
+      <a href="#ch-13">Ch 13</a>
+      <a href="#ch-14">Ch 14 Guide</a>
+    </div>
+  </div>
+
+  <main>
+    <article class="chapter" id="ch-00" data-chapter="00">
+      <div class="chapter-tag">Chapter 00</div>
+      <h2>Opening — Welcome to "Point Nemo": How "No One" Came to Be</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch00.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch00.mp3" style="display:none;"></audio>
+      </div>
+      <p>It's a real place well known as: <strong>The Loneliest Place On Earth.</strong></p>
+      <p>Written by Johnny Go.</p>
+      <p>Every place needs a name, and this one got a good one. When the spot was finally pinned down in 1992, it was called Point Nemo, after Captain Nemo, the mysterious submarine captain in Jules Verne's 1870 novel, <em>Twenty Thousand Leagues Under the Seas</em>. In Latin, <em>nemo</em> means "no one." So Point Nemo is, quite literally, Point No One.</p>
+      <p>Point Nemo got its name eleven years before the movie <em>Finding Nemo</em> came out in 2003.</p>
+      <p>Its official name is: <strong>"The Oceanic Pole of Inaccessibility."</strong></p>
+      <div class="chapter-nav">
+        <a href="/">← Back to Live Map</a>
+        <a href="#ch-01">Chapter 1 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-01" data-chapter="01">
+      <div class="chapter-tag">Chapter 1</div>
+      <h2>The Middle of Nowhere</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch01.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch01.mp3" style="display:none;"></audio>
+      </div>
+      <p>Imagine you are out on the open ocean, and you ask a simple question. Where is the single spot on planet Earth farthest from dry land in every direction?</p>
+      <p>The answer is Point Nemo.</p>
+      <p>It sits in the South Pacific Ocean, at about 48°53′S, 123°24′W. Point Nemo is about 5,416 kilometers, or 3,365 miles, south of the Equator, measured straight down its line of longitude. That is a long way below the equator, out in the cold, windy waters between New Zealand and South America.</p>
+      <p>From Point Nemo, the closest land is 1,670 miles away. That is 2,688 kilometers. Just imagine it: going from Florida to Colorado, and every mile is open water. No islands. No rocks. No lighthouse. Just waves. Below your boat lies about 4,000 meters, roughly 13,000 feet, of cold, dark South Pacific water.</p>
+      <p>Point Nemo is exactly the same distance from three different pieces of land. Draw a circle 1,670 miles (2,688 kilometers) out from Point Nemo in every direction. Three tiny, far-flung specks of land touch its rim. Each one has a story.</p>
+
+      <h3>Ducie Island</h3>
+      <p>To the north lies Ducie Island, a bird megacity. Ducie is an uninhabited coral atoll in the Pitcairn Islands. Its dry land covers only about 170 acres, about 69 hectares. Counting its lagoon, the whole atoll is about one and a half square miles.</p>
+      <p>It looks like a tiny ring of sand with nobody home. But more than ninety percent of all the Murphy's petrels in the world nest here, an estimated 250,000 pairs. It's as if the whole species decided, "This one tiny island is our nursery." Add the Kermadec and Herald petrels, fairy terns, red-tailed tropicbirds, and shearwaters, and at peak season, well over half a million seabirds crowd onto the atoll.</p>
+      <p>Ducie was almost lost to rats. Ships brought Pacific rats that ate eggs and chicks. In 1997, workers spread rat bait across Ducie and its neighbor, Oeno, and the rats were wiped out. The petrels began to recover. Inhabited Pitcairn Island tried the same thing twice, in 1997 and 1998, and failed both times. That makes Ducie a rare success story.</p>
+      <p>Ducie is also tied to the most famous mutiny at sea. The Portuguese sailor Pedro Fernandes de Queirós sighted it in 1606 and called it <em>Luna Puesta</em>, "the moon that has set." On March 16, 1791, Captain Edward Edwards found it again aboard His Majesty's Ship <em>Pandora</em>, a ship sent to hunt down the mutineers of the <em>Bounty</em>. Those mutineers had hidden on nearby Pitcairn Island the year before. Edwards named the atoll for his old commander, Lord Ducie.</p>
+      <p>Ducie's four islets, named much later, form a little map of its visitors. Pandora and Edwards honor that 1791 ship and its captain. Acadia remembers a ship wrecked there in 1881. Westward remembers an expedition boat from 1970–1971.</p>
+      <p>The island is almost absurdly simple. Only two kinds of plants are known to grow there. There are no land birds at all, just seabirds, plus a gecko and a skink. And the <em>Acadia</em> wreck? The lookout said he thought the white land ahead was a cloud.</p>
+
+      <h3>Motu Nui</h3>
+      <p>To the northeast lies Motu Nui, the birdman's island. Motu Nui is a rocky islet just off Easter Island, home of the giant stone statues. It covers only 3.9 hectares, about 9.6 acres. It is the largest of Easter Island's five little satellite islets. Yet it is only the very top of a volcanic mountain that rises more than 2,000 meters from the seafloor.</p>
+      <p>Motu Nui has no statues of its own. Instead, it was the center of the <em>Tangata manu</em>, or birdman, contest, which grew up after the great statue-building age. Each spring, every clan sent a champion swimming through shark-filled water to Motu Nui. There they waited for the sooty tern, the <em>manutara</em>, to lay the season's first egg. The first to grab an egg swam back and climbed the cliffs to the village of Orongo. The winner's sponsor became the birdman, with great power for a whole year.</p>
+      <p>The birdman's power was more sacred than practical, but his clan gained real advantages for the year.</p>
+      <p>For the birdman himself:</p>
+      <ul>
+        <li>He was treated as a living link to Makemake, the creator god, and became intensely <em>tapu</em> (sacred and untouchable).</li>
+        <li>He shaved his head, eyebrows, and eyelashes, and his head was painted, often red and black or white.</li>
+        <li>He spent the year in seclusion in a special house, usually near Rano Raraku. He didn't bathe, cut his nails, or work, and others brought him food.</li>
+        <li>He also received the season's first egg, which was hollowed out and kept as a sacred object.</li>
+      </ul>
+      <p>For his clan:</p>
+      <ul>
+        <li>They had first rights to the seabird eggs and chicks on the offshore islets, a key food source.</li>
+        <li>They could demand tribute, such as food and other goods, from rival clans.</li>
+        <li>They had political dominance for the year. Some accounts describe the winners raiding or bullying losing groups.</li>
+      </ul>
+      <p>The bigger story is that the contest marked a shift in who held power. The old hereditary chiefs (<em>ariki</em>) had claimed power through sacred descent, and the statues celebrated that. The birdman system let warrior leaders (<em>matatoʻa</em>) compete for it each year instead. The champion who swam, called the <em>hopu manu</em>, was usually a servant or young man acting for his sponsor. He risked his life, but the title went to the sponsor. Many sources put the last contest in 1866 or 1867, after slave raids and missionaries had wrecked island society.</p>
+      <p>On mainland Easter Island, there are famous statues called <em>moai</em>. "Easter Island heads" is just an English nickname, and it is not quite right. Many moai look like heads only because soil buried them up to the shoulders. Dig them out, and you find whole bodies, with arms, hands, and bellies, though usually no legs. There are nearly one thousand of them, carved mostly between the years 1250–1500 from volcanic rock at the Rano Raraku quarry. Some stood on stone platforms called <em>ahu</em>. Some were left unfinished in the quarry. And some wore a red stone topknot called a <em>pukao</em>.</p>
+
+      <h3>Maher Island</h3>
+      <p>To the south lies Maher Island, the penguin rock. Maher Island is a small, horseshoe-shaped island off Marie Byrd Land, in Antarctica. It covers about 51 hectares, or 126 acres, and is about one kilometer across.</p>
+      <p>In winter it is snow-covered and locked in sea ice, like everything down there. But in summer, much of its rock shows through, and that bare rock is the reason anything can live there. Adélie penguins need ice-free ground to build pebble nests and raise chicks. About ten thousand breeding pairs nest on Maher, enough to make the whole island an official Important Bird Area. If Maher were all ice, there would be no colony.</p>
+
+      <h3>The Trio</h3>
+      <p>So Point Nemo's three neighbors make quite a trio. Ducie, to the north, is a warm coral atoll with almost no plants and a mountain of seabirds. Motu Nui, to the northeast, is volcanic rock with no statues, but a legendary egg race. Maher, to the south, is Antarctic rock with ten thousand pairs of penguins.</p>
+      <p>The circle that links them sweeps across about 8.6 million square miles of open water. That is about ninety percent the size of all of North America. And most of the time, the closest human beings to its center aren't sailors on a deck. They are astronauts, orbiting overhead.</p>
+      <div class="chapter-nav">
+        <a href="#ch-00">← Chapter 00</a>
+        <a href="#ch-02">Chapter 2 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-02" data-chapter="02">
+      <div class="chapter-tag">Chapter 2</div>
+      <h2>The Man Who Found Nemo Without Leaving His Desk</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch02.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch02.mp3" style="display:none;"></audio>
+      </div>
+      <p>For thousands of years, sailors crossed the Pacific. Explorers mapped its islands. And yet nobody could say exactly where the middle of the ocean was.</p>
+      <p>The problem was the shape of the Earth. Our planet is a ball, coastlines are messy and wiggly, and islands are sprinkled everywhere. Finding the single point farthest from all of them was a puzzle too big for a pencil.</p>
+      <p>Then, in 1992, a Croatian-Canadian survey engineer named Hrvoje Lukatela took up the challenge. He had written his own mapping software, called Hipparchus, after an ancient Greek astronomer. He fed it the coastlines of the world and asked a simple question: Where is the point that is as far as possible from every coast?</p>
+      <p>The computer searched the curved surface of the globe and found it: one spot in the South Pacific, exactly the same distance from Ducie Island, Motu Nui, and Maher Island. No other point on Earth was lonelier.</p>
+      <p>Think about that. The most remote place in the world was not discovered by a ship, a plane, or a satellite photograph. It was discovered by a computer program, on a desk, by a man who never had to get his feet wet.</p>
+      <div class="chapter-nav">
+        <a href="#ch-01">← Chapter 1</a>
+        <a href="#ch-03">Chapter 3 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-03" data-chapter="03">
+      <div class="chapter-tag">Chapter 3</div>
+      <h2>Your Nearest Neighbors Live in Space</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch03.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch03.mp3" style="display:none;"></audio>
+      </div>
+      <p>Here is one of the most famous facts about Point Nemo. If you were floating there, the closest human beings to you would probably not be on Earth at all. They would be astronauts.</p>
+      <p>Two crewed space stations circle the planet today. One is the ISS, the International Space Station. The other is China's Tiangong, whose name means "Heavenly Palace." Both fly roughly 250 miles up, about 400 kilometers, and each one laps the whole Earth about every 92–93 minutes.</p>
+      <p>The nearest land to Point Nemo is 1,670 miles away. So when a space station passes overhead, the astronauts are more than six times closer to you than anyone standing on solid ground. Your next-door neighbors are drinking coffee from pouches and floating upside down in space.</p>
+      <p>A few brave people do pass near Point Nemo, and almost all of them are sailors in round-the-world races. These races follow the Southern Ocean, the stormy belt of water that circles Antarctica, and the route runs close to the loneliest spot on Earth.</p>
+      <p>In 2015, boats in the Volvo Ocean Race sailed right over Point Nemo, on the same day race officials drew a new safety line to keep them clear of a giant drifting iceberg. In 2023, the American crew of 11th Hour Racing Team reached Point Nemo during The Ocean Race, and swapped messages with NASA astronauts aboard the space station. Sailors at the loneliest spot on the sea were talking to astronauts at the loneliest spot in the sky. The sailors even had a name for the feeling of being so far out: The Oceanview Effect. It is their version of the wonder astronauts feel when they look back at Earth.</p>
+      <p>In December 2024, the German solo sailor Boris Herrmann passed Point Nemo during the Vendée Globe, a race around the world alone, without stopping. He had been at sea for almost forty-three days. For that moment, apart from a few rival sailors, the closest people to him were the astronauts orbiting above.</p>
+      <p>Racers pass by. One family stopped to say hello.</p>
+      <p>In March 2024, the British explorer Chris Brown, then 62, and his son Mika reached Point Nemo aboard a chartered expedition ship, the <em>Hanse Explorer</em>, after sailing from Puerto Montt, in Chile. They are the first people on record to visit the exact spot. Then they jumped in. Father and son climbed into the sapphire water, 1,670 miles from the nearest shore, and became the first people known to swim at Point Nemo. The swells were six to eight meters high, taller than a house, rolling under them every thirteen seconds. They were not alone—a curious albatross swooped down to check on the swimmers. Chris Brown is on a quest to reach all eight of Earth's poles of inaccessibility, the spots on each continent and ocean farthest from the edge. Point Nemo was the ocean's.</p>
+      <p>So if you ever feel lonely, remember Point Nemo. Even there, somebody is passing overhead, roughly every hour and a half.</p>
+      <div class="chapter-nav">
+        <a href="#ch-02">← Chapter 2</a>
+        <a href="#ch-04">Chapter 4 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-04" data-chapter="04">
+      <div class="chapter-tag">Chapter 4</div>
+      <h2>A Desert Made of Water</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch04.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch04.mp3" style="display:none;"></audio>
+      </div>
+      <p>If you could stand on a boat at Point Nemo, what would you see? Mostly gray sky, white-capped waves, and a lot of wind.</p>
+      <p>Point Nemo sits in a band of the globe that sailors call the Roaring Forties, the stretch of ocean between forty and fifty degrees south. Down here, there is almost no land to slow the wind, so it races around the bottom of the planet all year long. Storms circle Antarctica like cars on a racetrack, and they push up long, rolling waves called swells. A swell born in a storm near Antarctica can travel thousands of miles before it ever touches a beach. Visitors who have made it to Point Nemo describe waves taller than a house, rising and falling under chilly, gray skies.</p>
+      <p>Large floating icebergs frequent these waters. The water is cold, usually somewhere in the 40s Fahrenheit, about 4–9°C. Fall in, and the cold would be dangerous within minutes.</p>
+      <p>Point Nemo also sits in the middle of a giant, slowly turning current called the South Pacific Gyre. Think of it as a whirlpool the size of a continent. The gyre covers about one tenth of all the ocean on Earth. Because it is so far from land, almost no nutrients wash into it. Nutrients are food for the tiny plants of the sea, the plankton. Without them, there is very little plankton. And without plankton, very little of everything else.</p>
+      <p>Scientists call the gyre an ocean desert. But a desert has one beautiful gift. With so little floating in it, the water at the heart of the South Pacific Gyre is the clearest seawater ever measured. It is a deep, glassy, sapphire blue.</p>
+      <p>Far beneath that blue water, the ocean floor lies about two and a half miles down. It is dark, cold, and quiet. In 2009, scientists drilled into the seafloor mud in the middle of the gyre, and found so few living things that it may be the emptiest sediment ever explored for life. Yet life was there. In 2020, researchers announced something astonishing. They had taken microbes from mud more than 100 million years old, from the time of the dinosaurs. They gave them food in the lab, and the microbes woke up and began to grow again.</p>
+      <p>So even the loneliest place on Earth is not completely empty. Tiny, patient life has been waiting down there in the dark, longer than almost anything else alive. Today, oceanographers keep watch on this desert with satellites, drifting robots, underwater microphones, and even DNA sampled straight from seawater, to learn how currents, nutrients, and sea life behave far from any coast.</p>
+      <div class="chapter-nav">
+        <a href="#ch-03">← Chapter 3</a>
+        <a href="#ch-05">Chapter 5 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-05" data-chapter="05">
+      <div class="chapter-tag">Chapter 5</div>
+      <h2>Where Spaceships Go to Rest — The Haven of the Heavens</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch05.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch05.mp3" style="display:none;"></audio>
+      </div>
+      <p>If Point Nemo's first claim to fame is loneliness, its second is being Earth's most famous spacecraft cemetery.</p>
+      <p>Everything that goes up must come down, and that includes spacecraft. Satellites, cargo ships, and even whole space stations eventually run out of fuel or wear out. Left alone, they slowly sink lower as the thin upper air drags on them, until one day they fall. Nobody can say exactly when or where.</p>
+      <p>That is a problem when the object is the size of a bus, or a house. Most of it burns up from friction and heat as it plunges through the atmosphere at many thousands of miles per hour. But the toughest parts, like fuel tanks and engine pieces made of titanium and steel, can survive all the way down.</p>
+      <p>So space agencies came up with a plan. Before a big spacecraft dies, they fire its engines one last time, to slow it down on purpose. This steers it into the atmosphere over the emptiest stretch of ocean they can find. The pieces that survive the fiery fall rain down across a long strip of water, sometimes more than a thousand miles long, where there are no towns, no shipping lanes, and no people.</p>
+      <p>That empty stretch has an official name: the South Pacific Ocean Uninhabited Area. Everyone else calls it the Spacecraft Cemetery, and Point Nemo sits roughly in the middle of it. The cemetery has been in use since 1971. Between 1971 and 2016, at least 263 spacecraft were sent down into this region.</p>
+      <p>Most of them are Russian, including well over one hundred Progress cargo ships, the robot delivery trucks that carry food, fuel, and air to space stations. The old Soviet Salyut space stations are down there too, along with Europe's five cargo ships, Japan's cargo ships, Chinese cargo craft, and, most famous of all, the Russian space station Mir.</p>
+      <p>Do not picture a neat graveyard with rows of shiny rockets on the sea floor. What lands is twisted, scorched scrap, scattered over hundreds of miles, and lying more than two miles deep in the dark. It is the quietest museum of space history on the planet, and it has no visitors.</p>
+      <div class="chapter-nav">
+        <a href="#ch-04">← Chapter 4</a>
+        <a href="#ch-06">Chapter 6 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-06" data-chapter="06">
+      <div class="chapter-tag">Chapter 6</div>
+      <h2>Mir, the Fireworks and the Free Taco</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch06.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch06.mp3" style="display:none;"></audio>
+      </div>
+      <p>Mir was the pride of the Russian space program. Its name means both "peace" and "world." For fifteen years it circled the Earth, growing piece by piece into a space station that weighed around 140 tons. Astronauts and cosmonauts from many countries lived there, including Americans, who flew up on the Space Shuttle to visit. By 2001, Mir was old and tired, and Russia decided to bring it home, carefully.</p>
+      <p>On March 23, 2001, a Progress cargo ship docked to Mir fired its engines three times. Each burn slowed the station a little more, bending its path down toward the South Pacific. That evening, people on the island of Fiji looked up and saw a show they would never forget. Glowing fireballs streaked across the sky above the palm trees, trailed by a swarm of smaller sparks, as Mir broke apart in the upper atmosphere. A group of famous cosmonauts who had lived aboard Mir, along with one of the station's designers, had flown to Fiji just to watch their old home say goodbye.</p>
+      <p>The surviving pieces splashed down in the empty ocean east of New Zealand, about halfway to Chile. Of the roughly 140 tons that started the fall, only about 20 tons of metal is thought to have reached the water. Nobody was hurt. Mir had come down exactly as planned.</p>
+      <p>Now for the part everyone remembers.</p>
+      <p>A few days before Mir fell, the restaurant chain Taco Bell made an announcement. It had floated a giant target in the Pacific Ocean, forty feet by forty feet, painted with a purple bull's-eye and the words, "Free Taco Here." If the core of Mir hit the target, Taco Bell promised that every single person in the United States could get a free taco. That would have been about 280 million tacos. To be safe, Taco Bell bought an insurance policy, because handing out a taco to everyone in America would have cost roughly ten million dollars.</p>
+      <p>The country went taco crazy. The company said its phone lines rang off the hook and its website nearly crashed. People promised to chant "TA-CO, TA-CO" as Mir came down.</p>
+      <p>Here is the funny part. The target was anchored about ten miles off the coast of Australia. Mir came down thousands of miles away, between New Zealand and Chile. The chances of a hit were, as the experts put it, slim to none. And of course, Mir missed. Taco Bell announced, with a straight face, that the space station had "Mir-ly missed" the target. No free tacos.</p>
+      <p>But the stunt became one of the most famous advertising tricks of all time. And it is still the funniest thing that ever happened near the loneliest place on Earth.</p>
+      <div class="chapter-nav">
+        <a href="#ch-05">← Chapter 5</a>
+        <a href="#ch-07">Chapter 7 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-07" data-chapter="07">
+      <div class="chapter-tag">Chapter 7</div>
+      <h2>The Ones That Got Away</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch07.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch07.mp3" style="display:none;"></audio>
+      </div>
+      <p>Not every space station makes it to the graveyard. When a spacecraft loses power or control before its last engine burn, it falls wherever gravity and the upper air decide. These stories show exactly why Point Nemo matters.</p>
+      <p>Skylab was America's first space station. It weighed about 77 tons and had no way to steer itself home. On July 11, 1979, it fell. NASA hoped it would land in the ocean. But big chunks overshot and crashed across the empty outback of Western Australia, near the town of Esperance. Residents were woken after midnight by sonic booms, and some went out the next morning to collect pieces of a space station from their fields. Nobody was hurt. But the local council had a sense of humor. It sent NASA a $400 fine for littering. NASA never paid.</p>
+      <p>Thirty years later, in 2009, a California radio host named Scott Barley collected donations from his listeners and mailed the town a check. Today, the little museum in Esperance shows off pieces of Skylab, under a sign that says the fine was paid in full.</p>
+      <p>Years later, in 1991, the Soviet station Salyut 7 came down earlier than expected. The Sun had been unusually active, puffing up Earth's upper atmosphere and dragging the station down. Before controllers could aim it, pieces fell over Argentina. Again, luckily, nobody was hurt.</p>
+      <p>Then came China's first space station, Tiangong-1, the Heavenly Palace. It stopped answering commands in 2016. For two years the whole world watched, and guessed where it would fall. On April 2, 2018, it plunged into the South Pacific, northwest of Tahiti, and almost all of it burned up. It landed in the same great ocean as the graveyard, but thousands of miles away. It was pure luck that it hit empty water.</p>
+      <p>That is the lesson of these three stories. Without a plan, a falling space station can land almost anywhere. With a plan, it goes to Point Nemo.</p>
+      <div class="chapter-nav">
+        <a href="#ch-06">← Chapter 6</a>
+        <a href="#ch-08">Chapter 8 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-08" data-chapter="08">
+      <div class="chapter-tag">Chapter 8</div>
+      <h2>Monsters, Mysteries and a Very Loud Sound</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch08.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch08.mp3" style="display:none;"></audio>
+      </div>
+      <p>A place with no towns, no traffic, and no neighbors should be silent. It isn't. And a place this empty is bound to attract a few spooky stories. Point Nemo has two of the best.</p>
+
+      <h3>Story 1 — The Bloop</h3>
+      <p>In the summer of 1997, scientists at NOAA, the United States ocean and weather agency, were listening to the Pacific Ocean with hydrophones, underwater microphones used mostly to hear undersea earthquakes and volcanoes. One day they recorded something strange: an ultra-low rumble that lasted about a minute. It was so powerful that sensors spread across the Pacific, more than three thousand miles apart, all picked it up.</p>
+      <p>Humans could not hear it at its true pitch, so the scientists sped the recording up sixteen times. Played that way, it rose and swooped in a way that sounded almost alive. They nicknamed it the Bloop.</p>
+      <p>The internet went wild. Was it a giant squid? An undiscovered whale, bigger than any known animal? A sea monster? The Bloop was much louder than a blue whale, the loudest animal on Earth, which only made people wonder more.</p>
+      <p>The real answer took years, and turned out to be ice. NOAA kept placing hydrophones closer and closer to Antarctica. In early 2008, microphones in the Scotia Sea tracked a giant iceberg as it broke apart near South Georgia Island. Its cracks and groans, called icequakes, looked and sounded like the Bloop, and were loud enough to be heard more than 5,000 kilometers away. By 2012, NOAA had closed the case. The Bloop was an icequake.</p>
+      <p>Working out the direction the sound had come from, researchers decided the cracking iceberg was most likely somewhere along the coast of Antarctica, between the Bransfield Strait and the Ross Sea, or perhaps at Cape Adare, a spot famous for icy noises. Icebergs make other sounds too. When a huge slab breaks off a drifting berg, it lets out a short, sharp crack. When a berg scrapes the seafloor or grinds against another iceberg, it hums a low musical note, a sound scientists call harmonic tremor. NOAA has recordings of all three sounds online, and here on <a href="/">thepointnemo.org</a> you can hear nature's ice machine for yourself.</p>
+      <p>You will often see the Bloop pinned on maps at 50°S, 100°W, about 1,050 miles east of Point Nemo. That is the location most people quote. But the ice that made the sound was much farther south. Still, every time you hear the Bloop, you are hearing the voice of the frozen edge of the world, carried thousands of miles through the sea.</p>
+
+      <h3>Story 2 — R'lyeh</h3>
+      <p>Now for something truly spooky. In 1928, decades before anyone had calculated where Point Nemo was, the horror writer H. P. Lovecraft published a story called <em>The Call of Cthulhu</em>. In it, a giant tentacled monster named Cthulhu lies asleep in a sunken city called R'lyeh, at the bottom of the South Pacific, waiting for the day it will rise.</p>
+      <p>Lovecraft gave R'lyeh exact coordinates: 47°09′S, 126°43′W. Point Nemo was found 64 years later, in 1992. The distance between Lovecraft's made-up city and the real Point Nemo? About 194 miles. For the middle of the biggest ocean on Earth, that is practically next door.</p>
+      <p>Lovecraft's friend and publisher, August Derleth, placed the city a little differently, at 49°51′S, 128°34′W. That spot is also close, about 242 miles from Point Nemo.</p>
+      <p>Of course, it is all fiction. No monster sleeps under Point Nemo. But here is a fun thought. Lovecraft wrote about a city built from things that fell from the stars. Today, the seafloor near Point Nemo really is covered with things that fell from the sky. They are spaceships.</p>
+      <div class="chapter-nav">
+        <a href="#ch-07">← Chapter 7</a>
+        <a href="#ch-09">Chapter 9 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-09" data-chapter="09">
+      <div class="chapter-tag">Chapter 9</div>
+      <h2>Microplastic at the End of the World</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch09.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch09.mp3" style="display:none;"></audio>
+      </div>
+      <p>Even though its water is the clearest ever measured, in 2018, during the Volvo Ocean Race that year, two of the racing yachts, <em>Team AkzoNobel</em> and a boat named <em>Turn the Tide on Plastic</em>, carried special equipment on board. As they raced across the Southern Ocean from New Zealand toward Brazil, the gear pumped seawater through fine filters, catching anything tiny floating in it. The filters were sent to a lab in Germany to be studied.</p>
+      <p>Near Point Nemo, the water held up to twenty-six micro-specks of microplastic in every cubic meter. A cubic meter is a cube of water about as wide as your outstretched arms.</p>
+      <p>Ocean currents carried the microplastics there from coastlines thousands of miles away. One of the scientists said the finding showed how far microplastics have spread, even into waters many people thought were untouched. The loneliest place on Earth turned out to be a messenger, telling all of us that there is only one ocean. And whatever we drop into it, anywhere, can travel everywhere.</p>
+      <div class="chapter-nav">
+        <a href="#ch-08">← Chapter 8</a>
+        <a href="#ch-10">Chapter 10 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-10" data-chapter="10">
+      <div class="chapter-tag">Chapter 10</div>
+      <h2>Who Owns the Middle of Nowhere?</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch10.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch10.mp3" style="display:none;"></audio>
+      </div>
+      <p>If a space station lands at the bottom of the sea, who does it belong to? And who is in charge of the water above it? The answers are surprising.</p>
+      <p>First, nobody owns the water. Point Nemo lies in what is called the high seas, the open ocean beyond the waters of any country. No nation owns it. No police patrol it. For a very long time, there were very few rules about it at all. That is one reason it was easy to turn into a spacecraft cemetery.</p>
+      <p>But the spaceships still have owners. Here is the twist. A treaty signed in 1967, called the Outer Space Treaty, says that a country keeps ownership of the objects it launches into space. That stays true even after they fall back to Earth. So the scorched pieces of Mir on the seabed still belong to Russia. A European cargo ship down there still belongs to Europe. If you went down in a submarine and brought back a souvenir, you would be taking somebody's property. Two miles underwater, finders are not keepers.</p>
+      <p>In 2026, a new international agreement, called the High Seas Treaty, came into force on January 17, 2026.</p>
+      <p>The Trump administration opposes ratifying the High Seas Treaty, viewing it as another UN overreach with multilateral restrictions incompatible with U.S. economic, energy, and critical mineral priorities. While the administration has not formally withdrawn the U.S. signature that President Biden added in 2023, it has made no effort to push the treaty through the Senate and has actively pursued policies that run counter to the agreement's framework.</p>
+      <div class="chapter-nav">
+        <a href="#ch-09">← Chapter 9</a>
+        <a href="#ch-11">Chapter 11 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-11" data-chapter="11">
+      <div class="chapter-tag">Chapter 11</div>
+      <h2>The Biggest Splash Still to Come</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch11.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch11.mp3" style="display:none;"></audio>
+      </div>
+      <p>Point Nemo's most famous visitor has not arrived yet. It is circling over your head right now.</p>
+      <p>The ISS, International Space Station, is the largest thing humans have ever built in space. It is about the size of a football field and weighs roughly 450 tons. People have been living aboard it, without a break, since November 2000. Astronauts from the United States, Russia, Europe, Japan, and Canada have shared it, along with visitors from many other countries.</p>
+      <p>But nothing lasts forever. NASA and its partners plan to retire the station, and bring it down into the remote South Pacific at the end of 2030 or early in 2031.</p>
+      <p>To do it safely, NASA needed a special space tugboat. On June 26, 2024, NASA announced it had picked SpaceX to build one. It is called the U.S. Deorbit Vehicle, and the contract is worth up to 843 million dollars. The tugboat is a heavily modified Dragon spacecraft, packed with extra fuel and powerful engines. Its job is not to rescue the station. Its job is to push it down, so it burns up, and what is left sinks into the sea. The plan is for it to dock with the station around the middle of 2029.</p>
+      <p>Here is how the plan works. After the last crew comes home, the tugboat will dock to the station and fire its engines over the station's final days, slowing it down and steering it toward the empty ocean. The station will break apart and mostly burn up in a blaze of light. The toughest pieces will fall into the uninhabited ocean, where Mir and hundreds of other spacecraft already rest. The exact date is still a plan, not a promise. NASA is set to decide in 2027 whether to launch the tugboat in 2029 or to keep the station flying a little longer. Some members of Congress have pushed to keep it going until 2032.</p>
+      <p>When it does happen, it will be the biggest controlled return from space in history, much bigger than Mir. For a station that has stood for international cooperation over our heads for a quarter century, Point Nemo will be the final curtain call. People all over the world will be watching.</p>
+      <p>What comes after? The space station will not leave the sky empty. Private companies are building new commercial space stations to take its place. China's own station, Tiangong, is already flying with crews aboard. You can view both of these space stations live on <a href="/">thepointnemo.org</a>. One day, those stations will grow old too. When they do, they will most likely be steered toward the same place.</p>
+      <p>A crowded, connected planet needs a quiet safety valve. A place where worn-out machines can retire without endangering anyone. And a place where scientists can see how far wind, waves, and our litter reach, when people are stripped away. Point Nemo will keep doing both jobs.</p>
+      <p>First, it is a precision disposal zone. As more satellites and space stations fill the sky, carefully planned returns into remote ocean will stay part of responsible space traffic management. Second, Point Nemo is a natural laboratory. Ocean robots, satellites, and underwater microphones will keep listening to Antarctic icequakes, tracking currents and swells, and watching how Earth's climate and oceans change, in the places least touched by daily life. As new protections for the high seas take hold, Point Nemo may also become a place we watch over more carefully, study more closely, and value more deeply.</p>
+      <p>There may be no one living there. No café, no dock, no corner store. But it is not just the end of the road for spaceships. It is one of the last truly wild places left on Earth.</p>
+      <div class="chapter-nav">
+        <a href="#ch-10">← Chapter 10</a>
+        <a href="#ch-12">Chapter 12 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-12" data-chapter="12">
+      <div class="chapter-tag">Chapter 12</div>
+      <h2>Nemo's Equinox</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch12.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch12.mp3" style="display:none;"></audio>
+      </div>
+      <p>When spring returns to the loneliest place on Earth, we celebrate Nemo Day.</p>
+      <p>People have birthdays. Towns have founding days. Even ships have launch days. But Point Nemo has none. Nobody discovered it. It was calculated. In 1992, Hrvoje Lukatela worked it out with a computer and a digital chart of the world, a disc of map data issued that July. The ocean had always been there. The point on the map was new. It's a calculated place that has no day anyone can point to and say, "It began then."</p>
+      <p>So <a href="/">thepointnemo.org</a> chose a day for Point Nemo, openly, the way you choose a name for something you love. Nemo Day is the southward equinox. That is the moment in September when the Sun crosses the equator heading south. Day and night stand in balance all over the world, and spring begins in the Southern Hemisphere.</p>
+      <p>Spring comes to Point Nemo. Here is why that fits so well. Point Nemo is a balance point. It exists because three faraway shores—Ducie Island, Motu Nui, and Maher Island—hold it in perfect balance, each exactly as far away as the others. The equinox is a balance point too: light and dark in equal measure, everywhere on Earth at once.</p>
+      <p>Astronomers have an old name for the spot in the sky where the Sun crosses the equator heading south. They call it the First Point of Libra. Libra means the Scales. A place defined by balance, born under the Scales, on the day the whole planet balances. There was only ever one logical birthday.</p>
+      <p>The first Nemo Day is Thursday, September 23, 2027. Point Nemo turns thirty-five. At 6:02 a.m. universal time comes the southward equinox. The Sun crosses the equator, and spring begins at Point Nemo. At about 2:00 p.m. universal time comes the first spring sunrise at Point Nemo, the Sun rising due east over the loneliest water on Earth. The equinox happens at one exact instant for the whole planet. Only the clock on your wall is different. Because the equinox can fall on September 22 or 23, Nemo Day is always the date of the equinox in universal time.</p>
+      <p>Since nobody can reasonably drop by Point Nemo for its birthday, we send our greetings from wherever we are, each one measured across the distance that makes Nemo, Nemo.</p>
+      <p><em>"Happy Nemo Day from Gulf Breeze, Florida, 5,913 miles away."</em></p>
+      <p><em>"Happy Nemo Day from Tokyo, 8,310 miles away."</em></p>
+      <p>On <a href="/#nemo-birthday-panel">thepointnemo.org</a>, you can send your own greeting from your own town. The greetings roll around the planet with the sunrise, city by city, until the whole Earth has said happy birthday to its loneliest place. And of course, you can always tap the message at the top of the site: "I Love You, Nemo." And Nemo will answer: "Nemo Loves You Too."</p>
+      <p>A birthday is a good day to ask how someone is doing. Even, and especially, if that someone is a point in the ocean.</p>
+
+      <h3>Honest Answers</h3>
+      <p><strong>Is this Point Nemo's real birthday?</strong><br />No. Point Nemo is a place, and it was calculated rather than discovered, so it has no historical birthday. Nemo Day is a chosen birthday, and we say so openly. Chosen birthdays are a fine human tradition. Just ask anyone who has adopted a rescue dog.</p>
+      <p><strong>Why not the day Lukatela calculated it?</strong><br />Nobody recorded that day. His work used map data released in July 1992, and he published the result later. So we honor 1992 as Nemo's birth year, which is how we count its age, and the equinox as its birthday.</p>
+      <p><strong>Why September, when it's autumn where I live?</strong><br />Because Nemo lives in the Southern Hemisphere, where September brings spring. If it's autumn where you are, you're celebrating across the seasons, which suits a place that belongs to no one, and everyone.</p>
+      <p><strong>Is "First Point of Libra" exact?</strong><br />It is the traditional name. Earth's axis wobbles very slowly, like a spinning top. So over the centuries, that point has drifted into the stars of Virgo. We keep the old name the way sailors keep old names for winds: because it carries the meaning. Balance. The Scales.</p>
+      <div class="chapter-nav">
+        <a href="#ch-11">← Chapter 11</a>
+        <a href="#ch-13">Chapter 13 →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-13" data-chapter="13">
+      <div class="chapter-tag">Chapter 13</div>
+      <h2>Twenty-Three Things to Remember About Point Nemo</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch13.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch13.mp3" style="display:none;"></audio>
+      </div>
+      <ol>
+        <li>Point Nemo is the place in the ocean farthest from any land on Earth.</li>
+        <li>The nearest land is 1,670 miles away, in three directions at once.</li>
+        <li>Its three closest neighbors are Ducie Island, with its quarter-million petrel pairs; Motu Nui, home of the birdman race; and Maher Island, with its ten thousand pairs of penguins.</li>
+        <li>It was found in 1992, by a computer program, not by a ship.</li>
+        <li>The man who found it was the Croatian-Canadian engineer Hrvoje Lukatela.</li>
+        <li>It is named after Captain Nemo, from Jules Verne's novel, and Nemo is Latin for "no one."</li>
+        <li>Point Nemo was found eleven years before the movie <em>Finding Nemo</em> came out.</li>
+        <li>When a space station passes overhead, the closest people to Point Nemo are astronauts.</li>
+        <li>In 2024, Chris Brown and his son Mika became the first people known to swim at Point Nemo.</li>
+        <li>Its waters are part of the South Pacific Gyre, home to the clearest seawater ever measured.</li>
+        <li>Microbes from mud beneath the gyre woke up after more than 100 million years.</li>
+        <li>At least 263 spacecraft were sent to the region between 1971 and 2016.</li>
+        <li>Mir, the Russian space station, came down there in 2001.</li>
+        <li>Taco Bell promised every American a free taco if Mir hit its floating target. It missed.</li>
+        <li>Skylab missed the ocean and landed in Australia, earning NASA a $400 littering fine.</li>
+        <li>A horror writer placed a monster's sunken city less than 200 miles from Point Nemo, in 1928.</li>
+        <li>The Bloop, the "sea monster" sound of 1997, turned out to be a giant iceberg cracking.</li>
+        <li>A new High Seas Treaty began protecting ocean life beyond national borders in January 2026.</li>
+        <li>The International Space Station is planned to make its final dive into this part of the ocean around 2030 or 2031.</li>
+        <li>Point Nemo's birthday is Nemo Day. It was born at the southward equinox, under the First Point of Libra, when spring returns to the loneliest place on Earth.</li>
+        <li>You can play the Point Nemo Escape Peg Board Game, Holiday Peg Game, at <a href="/#peg-game">thepointnemo.org</a>.</li>
+        <li>Point Nemo is known as the "Loneliest Place on Planet Earth."</li>
+        <li><a href="/">thepointnemo.org</a> is your official interactive place to visit and learn everything about Point Nemo.</li>
+      </ol>
+
+      <h3>The End, and a Ping</h3>
+      <p>Point Nemo has no beaches, no harbor, and no flag. Almost no one has ever seen it. And yet it watches over the whole planet in its quiet way. It catches the falling pieces of our space age, so they cannot hurt anyone. It holds the clearest water in the world, and the most patient life on Earth. It reminds us that even the farthest corner of the ocean is connected to all of us.</p>
+      <p>The loneliest place on Earth turns out not to be so lonely after all. Astronauts pass overhead. Sailors race by. Seabirds and penguins raise their chicks on its three far-off neighbors. Scientists listen. And now, you know its stories too.</p>
+      <p>So the next time you open <a href="/">thepointnemo.org</a>, tap the little message at the top. Say, "I Love You, Nemo." Listen for the ping. That is Nemo, answering. "Nemo Loves You Too."</p>
+      <p>You have been reading <em>Welcome to Point Nemo, The Loneliest Place On Earth</em>, by Johnny Go. Visit Point Nemo any time, at <a href="/">thepointnemo.org</a>.</p>
+      <div class="chapter-nav">
+        <a href="#ch-12">← Chapter 12</a>
+        <a href="#ch-14">Chapter 14 Bonus Guide →</a>
+      </div>
+    </article>
+
+    <article class="chapter" id="ch-14" data-chapter="14">
+      <div class="chapter-tag">Chapter 14 — Bonus Guide</div>
+      <h2>How to Explore thepointnemo.org</h2>
+      <div class="audio-slot" data-audio-src="/audio/ch14.mp3">
+        <div class="audio-coming-soon">🎧 Audio Narration — Coming soon</div>
+        <audio controls preload="none" src="/audio/ch14.mp3" style="display:none;"></audio>
+      </div>
+      <p>Welcome to the live interactive companion atlas for this book: <strong>thepointnemo.org</strong>, an interactive Earth-space and ocean observatory centered on 48°52.6′S, 123°23.6′W, the loneliest spot on Earth.</p>
+      <p>At the top of the site, scan across the sections to view and click on different options. Whether you are checking where the space stations are flying right now, listening to the ocean swells, or measuring how far your own front porch sits from the middle of nowhere, everything on the site is built for hands-on exploring.</p>
+      <p><strong>First, send a greeting and turn on the live ocean sound.</strong> Tap "I Love You, Nemo" at the top of the map. Every visit can start with a sonar ping sent across the South Pacific to Point Nemo, and an immediate reply: "Nemo Loves You Too." Next, toggle Sound Off to Sound On in the top bar. The site synthesizes real-time ocean and space audio directly in your browser. Low wave surges match the live swell period at Point Nemo, surface wind noise rises and falls with Roaring Forties gusts, and two-tone telemetry beacons chime whenever the International Space Station or China's Tiangong nears the 1,670-mile circle. If you are on an iPhone and hear nothing, check the physical silent switch on the side of your phone.</p>
+      <p><strong>Second, explore three ways to view the map.</strong> Use the projection buttons directly beneath the live telemetry strip to switch views. Mercator Globe is the standard marine navigation chart, ideal for panning across the South Pacific, checking wind streamlines, and seeing how Point Nemo sits between New Zealand, South America, and Antarctica. Capital Atlas is a circular projection that puts Point Nemo at the dead center of the world. Every straight line from the center shows true compass direction and exact great-circle distance, rendering the 1,670-mile isolation boundary, and its three anchor neighbors, Ducie Island, Motu Nui, and Maher Island, as a symmetrical ring covering 8.63 million square miles. Nemo Earth Space zooms out to a global orbital view that activates both crewed space stations, blinking NASA atmospheric fireball pins, and the auroral zone bands.</p>
+      <p><strong>Third, measure your own tether to Point Nemo.</strong> Tap Use My Live GPS. The map draws a dashed gold great-circle arc, your personal geodesic tether, straight from your location to Point Nemo, displaying the exact mileage, initial compass bearing, and a side-by-side comparison of your local air temperature and wind against Point Nemo's cold South Pacific seas. You can also tap anywhere on the ocean or land to drop a probe pin showing its distance to Point Nemo, whether it falls inside the 1,670-mile territory circle, and live marine swell conditions at that exact coordinate.</p>
+      <p><strong>Fourth, track the space stations overhead.</strong> Switch between ISS, Tiangong, and Both. Solid lines show each station's current 92-to-93-minute orbit, while dashed lines show its next pass shifted westward as Earth rotates beneath it. Watch the inclination difference: the International Space Station, tilted at 51.6 degrees, sweeps all the way past Point Nemo's latitude, while Tiangong, at 41.47 degrees, cuts across the northern third of the 1,670-mile circle before turning back roughly 512 miles north of Point Nemo itself. You can also tap Watch ISS Live or Watch Tiangong on the telemetry tiles to open muted live Earth feeds without interrupting your browser audio session.</p>
+      <p><strong>Fifth, compare The Bloop and test spacecraft re-entries.</strong> Tap The Bloop in the top navigation bar, or click the Bloop '97 marker on the map, to compare the 16× sped-up 1997 hydrophone sweep against the low-frequency crack and rumble of a calving Antarctic icequake. Below that, try the Re-Entry Thermal and Ablation Simulator. Pick a spacecraft, from the planned International Space Station deorbit to Mir, Skylab, or a Starlink satellite, and adjust entry angle and structural material to see how shallow angles risk skipping while steep angles spike deceleration forces.</p>
+      <p><strong>Finally,</strong> explore the Spacecraft Graveyard Ledger to filter fourteen historic controlled and uncontrolled re-entries and plot their approximate splashdown zones on the map, or open the Ask Nemo console and the Legend and Glossary badges for plain-English explanations of any term on screen.</p>
+      <div class="chapter-nav">
+        <a href="#ch-13">← Chapter 13</a>
+        <a href="/">Back to Live Atlas →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="story-footer">
+    <p><em>Welcome to Point Nemo — The Loneliest Place On Earth</em> by Johnny Go</p>
+    <a href="/" class="back-home-btn">← Return to thepointnemo.org</a>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.audio-slot').forEach(slot => {
+      const audio = slot.querySelector('audio');
+      const badge = slot.querySelector('.audio-coming-soon');
+      const src = slot.getAttribute('data-audio-src');
+      if (!audio || !src) return;
+
+      // Check if the MP3 exists on the server; only show player when ready
+      fetch(src, { method: 'HEAD' })
+        .then(res => {
+          if (res.ok) {
+            audio.style.display = 'block';
+            if (badge) badge.textContent = '🎧 Audio Narration';
+          }
+        })
+        .catch(() => {
+          // Keep showing "Coming soon"
+        });
+    });
+  </script>
+</body>
+</html>

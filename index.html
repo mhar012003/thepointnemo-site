@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- Cloudflare deployment test -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -179,7 +178,7 @@
       -ms-overflow-style: none;
       flex: 1;
       min-width: 0;
-      justify-content: flex-end;
+      justify-content: flex-start;
     }
 
     .nav-pills::-webkit-scrollbar {
@@ -2138,7 +2137,57 @@
       padding: 1px 6px !important;
       border-radius: 6px 0 0 0 !important;
     }
-  </style>
+  
+    .hero-cta-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: 8px auto 6px;
+    }
+    .read-story-hero {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #105568 0%, #0b3c4d 100%);
+      border: 1.5px solid #2fd0d8;
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      box-shadow: 0 0 18px rgba(47, 208, 216, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .read-story-hero:hover,
+    .read-story-hero:active {
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px rgba(47, 208, 216, 0.5);
+    }
+    .bday-secondary-pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(11, 29, 44, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nemo-bday-panel {
+      max-width: 1140px;
+      margin: 14px auto 0;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #0b1426;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #f1f5f9;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+</style>
 </head>
 <body>
   <!-- Sticky Top Navigation Bar (2-Row on Mobile <640px so Row 1 never clips & Sound gets full row) -->
@@ -2149,6 +2198,8 @@
     </a>
     <nav class="nav-pills" aria-label="Primary sections">
       <a href="#map-section" class="nav-pill">Map</a>
+      <a href="/story.html" class="nav-pill" style="border-color:rgba(47,208,216,0.65);color:#cffafe;">Story</a>
+      <button type="button" class="nav-pill" id="bday-btn" style="border-color:rgba(250,204,21,0.55);color:#fef08a;">🎂 Nemo Day</button>
       <button type="button" class="nav-pill holiday-peg-nav-pill" id="btn-open-holiday-peg">★ Holiday Peg Game</button>
       <button type="button" class="nav-pill" id="btn-nav-bloop" style="border-color:rgba(56,189,248,0.55);color:#bae6fd;">The Bloop</button>
       <button type="button" class="nav-pill" id="btn-nav-fireballs" style="border-color:rgba(251,113,133,0.5);color:#ffe4e6;">Fireballs</button>
@@ -2176,6 +2227,10 @@
           <span class="map-hero-reply">&ldquo;Nemo Loves You Too&rdquo;</span>
           <span class="map-hero-ping-hint">&#9673; Ping</span>
         </p>
+        <div class="hero-cta-stack">
+          <a href="/story.html" class="read-story-hero"><span aria-hidden="true">📖</span> Read the Story</a>
+          <button type="button" id="bday-btn-hero" class="bday-secondary-pill">🎂 Happy Birthday, Point Nemo</button>
+        </div>
         <p class="map-hero-atlas-meta">Live Interactive Earth-Space &amp; Ocean Atlas</p>
         <p class="map-hero-coords">48°52.6′S, 123°23.6′W</p>
       </div>
@@ -4384,6 +4439,117 @@
   render();
 })();
 <\/script>
+
+  <!-- Nemo Day Equinox Tracker & Visitor Greeting Wall -->
+  <section id="nemo-birthday-panel" class="nemo-bday-panel" aria-label="Nemo Day Tracker">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <h2 style="margin:0;font-size:15px;font-weight:800;color:#ffffff;">🎂 Nemo Day — Southward Equinox Tracker</h2>
+      <button id="close-bday-panel" type="button" class="btn" style="padding:4px 10px;">Hide</button>
+    </div>
+    <p id="nemo-age-readout" style="margin:8px 0 4px;color:#7dd3fc;font-weight:700;font-size:13px;"></p>
+    <p id="nemo-countdown" style="margin:0 0 12px;color:#94a3b8;font-size:12px;font-family:var(--font-mono);"></p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <input id="visitor-city" type="text" class="search-input" placeholder="Your town (e.g., Gulf Breeze, FL)" />
+      <input id="visitor-miles" type="number" class="search-input" style="max-width:210px;" placeholder="Miles to Nemo (optional)" />
+      <button id="send-bday-wish" type="button" class="btn btn-primary">Happy Birthday, Nemo</button>
+    </div>
+    <ul id="bday-wall" style="margin:0;padding-left:18px;color:#cbd5e1;font-size:12.5px;display:flex;flex-direction:column;gap:4px;"></ul>
+  </section>
+
+  <script>
+  (() => {
+    const NEMO_BIRTH_YEAR = 1992;
+
+    function getSeptemberEquinoxUTC(year) {
+      const Y = (year - 2000) / 1000;
+      const JDE =
+        2451810.21715 +
+        365242.01767 * Y -
+        0.11575 * Y * Y +
+        0.00337 * Y * Y * Y +
+        0.00078 * Y * Y * Y * Y;
+      return new Date((JDE - 2440587.5) * 86400000);
+    }
+
+    function getNextNemoDay(now = new Date()) {
+      let year = now.getUTCFullYear();
+      let equinox = getSeptemberEquinoxUTC(year);
+      if (equinox.getTime() <= now.getTime()) {
+        year += 1;
+        equinox = getSeptemberEquinoxUTC(year);
+      }
+      const isNemoDayToday =
+        now.getUTCFullYear() === equinox.getUTCFullYear() &&
+        now.getUTCMonth() === equinox.getUTCMonth() &&
+        now.getUTCDate() === equinox.getUTCDate();
+      return { year, equinox, ageAtBirthday: year - NEMO_BIRTH_YEAR, isNemoDayToday };
+    }
+
+    function updateNemoBirthdayUI() {
+      const now = new Date();
+      const { equinox, ageAtBirthday, isNemoDayToday } = getNextNemoDay(now);
+      const diffMs = Math.max(0, equinox.getTime() - now.getTime());
+      const days = Math.floor(diffMs / 86400000);
+      const hours = Math.floor((diffMs % 86400000) / 3600000);
+      const mins = Math.floor((diffMs % 3600000) / 60000);
+      const utcStamp = equinox.toISOString().replace("T", " ").slice(0, 16) + " UTC";
+
+      const ageEl = document.getElementById("nemo-age-readout");
+      const cdEl = document.getElementById("nemo-countdown");
+      if (ageEl) {
+        ageEl.textContent = isNemoDayToday
+          ? `🎉 HAPPY NEMO DAY! Turning ${ageAtBirthday} (born 1992) • ${utcStamp}`
+          : `Next Nemo Day: ${utcStamp} • Turning ${ageAtBirthday} (born 1992)`;
+      }
+      if (cdEl) {
+        cdEl.textContent = isNemoDayToday
+          ? "Spring has arrived at Point Nemo."
+          : `Countdown to southward equinox: ${days}d ${hours}h ${mins}m`;
+      }
+    }
+
+    function renderWishes() {
+      const wall = document.getElementById("bday-wall");
+      if (!wall) return;
+      const wishes = JSON.parse(localStorage.getItem("nemo_bday_wishes") || "[]");
+      wall.innerHTML = wishes.length
+        ? wishes.slice(0, 12).map(w =>
+            `<li>Happy Nemo Day from ${w.city}${w.miles ? ` (${Number(w.miles).toLocaleString()} mi away)` : ""} — Nemo Loves You Too.</li>`
+          ).join("")
+        : "<li>Be the first to send a Nemo Day greeting from your town.</li>";
+    }
+
+    const panel = document.getElementById("nemo-birthday-panel");
+    ["bday-btn", "bday-btn-hero"].forEach(id => {
+      document.getElementById(id)?.addEventListener("click", () => {
+        if (!panel) return;
+        panel.style.display = "block";
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    document.getElementById("close-bday-panel")?.addEventListener("click", () => {
+      if (panel) panel.style.display = "none";
+    });
+
+    document.getElementById("send-bday-wish")?.addEventListener("click", () => {
+      const cityInput = document.getElementById("visitor-city");
+      const milesInput = document.getElementById("visitor-miles");
+      const city = (cityInput?.value || "Somewhere on Earth").trim();
+      const miles = (milesInput?.value || "").trim();
+      const wishes = JSON.parse(localStorage.getItem("nemo_bday_wishes") || "[]");
+      wishes.unshift({ city, miles, ts: Date.now() });
+      localStorage.setItem("nemo_bday_wishes", JSON.stringify(wishes));
+      if (cityInput) cityInput.value = "";
+      if (milesInput) milesInput.value = "";
+      renderWishes();
+    });
+
+    updateNemoBirthdayUI();
+    renderWishes();
+    setInterval(updateNemoBirthdayUI, 60000);
+  })();
+  </script>
 </body>
 </html></script>
 
