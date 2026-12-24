@@ -2235,6 +2235,11 @@
         <p class="map-hero-coords">48°52.6′S, 123°23.6′W</p>
       </div>
   <!-- Nemo Day Equinox Tracker & Visitor Greeting Wall -->
+  <section id="nemo-seasonal-card" hidden style="margin:12px auto;padding:20px;text-align:center;border:1px solid #38bdf8;border-radius:16px;background:#102b40;color:#f1f5f9;max-width:760px;">
+    <div id="nemo-card-icon" style="font-size:36px"></div><h2 id="nemo-card-title"></h2><p id="nemo-card-message" style="white-space:pre-wrap"></p>
+    <p style="color:#7dd3fc">From Point Nemo, With Love</p><p id="nemo-card-origin"></p>
+    <button class="btn" id="nemo-card-share" type="button">Share greeting</button>
+  </section>
   <section id="nemo-birthday-panel" class="nemo-bday-panel" style="display:none;scroll-margin-top:120px;" aria-label="Nemo Day Tracker">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
       <h2 style="margin:0;font-size:15px;font-weight:800;color:#ffffff;">🎂 Nemo Day — Southward Equinox Tracker</h2>
@@ -2243,10 +2248,12 @@
     <p id="nemo-age-readout" style="margin:8px 0 4px;color:#7dd3fc;font-weight:700;font-size:13px;"></p>
     <p id="nemo-countdown" style="margin:0 0 12px;color:#94a3b8;font-size:12px;font-family:var(--font-mono);"></p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-      <input id="visitor-city" type="text" class="search-input" placeholder="Your town (e.g., Gulf Breeze, FL)" />
-      <input id="visitor-miles" type="number" class="search-input" style="max-width:210px;" placeholder="Miles to Nemo (optional)" />
+      <input id="visitor-city" type="text" class="search-input" readonly aria-label="Selected globe location" placeholder="Selected globe location" />
+      <input id="visitor-miles" type="number" class="search-input" style="max-width:210px;" readonly aria-label="Miles to Nemo" placeholder="Miles to Nemo" />
       <button id="send-bday-wish" type="button" class="btn btn-primary">Happy Birthday, Nemo</button>
     </div>
+    <p style="color:#94a3b8;font-size:12px;">Worldwide guestbook — your displayed location and distance will be public when you send a greeting.</p>
+    <p id="guestbook-status" role="status" style="color:#7dd3fc;font-size:12px;"></p>
     <ul id="bday-wall" style="margin:0;padding-left:18px;color:#cbd5e1;font-size:12.5px;display:flex;flex-direction:column;gap:4px;"></ul>
   </section>
 
@@ -7301,12 +7308,13 @@
           const rev = await fetchWithTimeout(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${normLon}&localityLanguage=en`, 4000);
           if (rev.ok && probedPoint) {
             const d = await rev.json();
+            if (!probedPoint || probedPoint.lat !== lat || probedPoint.lon !== normLon) return;
             const resolved = [d.city || d.locality, d.principalSubdivision, d.countryName].filter(Boolean).join(', ') || d.ocean || 'Open Ocean';
             probedPoint.title = resolved;
             if (cardTitle) cardTitle.textContent = resolved;
           }
         } catch (e) {
-          if (cardTitle && probedPoint) cardTitle.textContent = `Open Ocean (${formatCoordPair(lat, normLon)})`;
+          if (cardTitle && probedPoint && probedPoint.lat === lat && probedPoint.lon === normLon) { probedPoint.title = formatCoordPair(lat, normLon); cardTitle.textContent = probedPoint.title; }
         }
       }
 
@@ -7346,6 +7354,14 @@
         }
       }
     }
+
+    window.nemoGreetingOrigin = function() {
+      const p = probedPoint || (visitorLocation.resolved ? visitorLocation : null);
+      if (!p) return {city: 'Somewhere on Earth', miles: ''};
+      const label = probedPoint ? p.title : p.label;
+      return {city: !label || label === 'Resolving place...' ? formatCoordPair(p.lat,p.lon) : label,
+        miles: Math.round(haversineKm(p.lat,p.lon,NEMO_COORDS[0],NEMO_COORDS[1])*0.621371)};
+    };
 
     function clearProbedPoint(silent) {
       probedPoint = null;
@@ -10014,23 +10030,46 @@
       }
     }
 
-    function readWishes() {
-      try { const v = JSON.parse(localStorage.getItem("nemo_bday_wishes") || "[]"); return Array.isArray(v) ? v : []; } catch { return []; }
-    }
-    function renderWishes() {
+    const guestbookStatus = document.getElementById("guestbook-status");
+    let guestbookRequest = 0;
+    async function renderWishes() {
       const wall = document.getElementById("bday-wall");
-      if (!wall) return;
-      const wishes = readWishes();
-      wall.replaceChildren();
-      const entries = wishes.length ? wishes.slice(0, 12).map(w => `Happy Nemo Day from ${w.city}${w.miles ? ` (${Number(w.miles).toLocaleString()} mi away)` : ""} — Nemo Loves You Too.`) : ["Be the first to send a Nemo Day greeting from your town."];
-      for (const entry of entries) { const li = document.createElement("li"); li.textContent = entry; wall.appendChild(li); }
+      const requestId = ++guestbookRequest;
+      try {
+        const response = await fetch('/api/guestbook', {cache: 'no-store'});
+        if (!response.ok) throw new Error('Guestbook unavailable');
+        const data = await response.json();
+        const rows = Array.isArray(data) ? data : (data.greetings ?? data.entries ?? data.results ?? data.guestbook ?? data.wishes ?? data.rows);
+        if (!Array.isArray(rows)) throw new Error('Unexpected guestbook response');
+        if (requestId !== guestbookRequest) return;
+        wall.replaceChildren();
+        const birthdays = rows.filter(w => !w.greeting_type || w.greeting_type === 'birthday');
+        for (const w of birthdays) {
+          const li = document.createElement('li');
+          const place = [...new Set([w.city,w.region,w.country].filter(Boolean))].join(', ') || 'Somewhere on Earth';
+          li.textContent = `Happy Nemo Day from ${place}${w.distance_miles != null ? ` (${Number(w.distance_miles).toLocaleString()} mi away)` : ''} — Nemo Loves You Too.`;
+          wall.appendChild(li);
+        }
+        if (!birthdays.length) { const li = document.createElement('li'); li.textContent = 'Be the first to send a Nemo Day greeting from your town.'; wall.appendChild(li); }
+      } catch (e) {
+        if (requestId === guestbookRequest && !wall.children.length) { const li = document.createElement('li'); li.textContent = 'Worldwide guestbook temporarily unavailable.'; wall.appendChild(li); }
+      }
     }
 
+    function syncGreetingOrigin() {
+      const origin = window.nemoGreetingOrigin();
+      document.getElementById('visitor-city').value = origin.city;
+      document.getElementById('visitor-miles').value = origin.miles;
+    }
+    syncGreetingOrigin();
+    setInterval(syncGreetingOrigin, 500);
     const panel = document.getElementById("nemo-birthday-panel");
     ["bday-btn", "bday-btn-hero"].forEach(id => {
       document.getElementById(id)?.addEventListener("click", () => {
         if (!panel) return;
+        syncGreetingOrigin();
         panel.style.display = "block";
+        renderWishes();
         panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     });
@@ -10039,23 +10078,39 @@
       if (panel) panel.style.display = "none";
     });
 
-    document.getElementById("send-bday-wish")?.addEventListener("click", () => {
-      const cityInput = document.getElementById("visitor-city");
-      const milesInput = document.getElementById("visitor-miles");
-      const city = (cityInput?.value || "Somewhere on Earth").trim();
-      const miles = (milesInput?.value || "").trim();
-      const wishes = readWishes();
-      wishes.unshift({ city, miles, ts: Date.now() });
-      try { localStorage.setItem("nemo_bday_wishes", JSON.stringify(wishes)); } catch { return; }
-      if (cityInput) cityInput.value = "";
-      if (milesInput) milesInput.value = "";
-      renderWishes();
+    document.getElementById("send-bday-wish")?.addEventListener("click", async () => {
+      const button = document.getElementById('send-bday-wish');
+      const {city, miles} = window.nemoGreetingOrigin();
+      if (miles === '' || !city || city === 'Somewhere on Earth') {
+        guestbookStatus.textContent = 'Select a location on the globe or use your live GPS first.';
+        return;
+      }
+      button.disabled = true;
+      guestbookStatus.textContent = 'Sending your greeting…';
+      try {
+        const response = await fetch('/api/guestbook', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({city, region:'', country:'', distance_miles:Number(miles), greeting_type:'birthday'})});
+        if (!response.ok) throw new Error('Greeting not saved');
+        guestbookStatus.textContent = 'Greeting sent to the worldwide guestbook. Nemo Loves You Too!';
+        await renderWishes();
+      } catch(e) { guestbookStatus.textContent = 'Unable to confirm your greeting was saved. Please try again later.'; }
+      finally { button.disabled = false; }
     });
+    setInterval(() => { if (panel && panel.style.display !== 'none') renderWishes(); }, 30000);
 
     updateNemoBirthdayUI();
     renderWishes();
     setInterval(updateNemoBirthdayUI, 60000);
   })();
   </script>
+<script>
+(()=>{
+ const card=document.getElementById('nemo-seasonal-card'); let greeting=null;
+ async function refresh(){try{const r=await fetch('/api/greetings',{cache:'no-store'}); if(!r.ok)return; const d=await r.json(); greeting=d.greeting||null; card.hidden=!greeting; if(!greeting)return; for(const [id,key] of [['icon','icon'],['title','title'],['message','message']])document.getElementById('nemo-card-'+id).textContent=greeting[key]||''; }catch(e){}}
+ function origin(){const o=window.nemoGreetingOrigin();return 'From '+o.city+(o.miles!==''?' · '+Number(o.miles).toLocaleString()+' miles from Nemo':'');}
+ setInterval(()=>{if(greeting)document.getElementById('nemo-card-origin').textContent=origin();},500);
+ document.getElementById('nemo-card-share').addEventListener('click',async()=>{if(!greeting)return;const text=greeting.title+'\n'+greeting.message+'\n'+origin()+'\nNemo Loves You Too!';try{if(navigator.share)await navigator.share({text,url:location.origin});else {await navigator.clipboard.writeText(text+'\n'+location.origin);document.getElementById('nemo-card-share').textContent='Copied!';}}catch(e){}});
+ refresh();setInterval(refresh,60000);
+})();
+</script>
 </body>
 </html>
