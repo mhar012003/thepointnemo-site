@@ -2051,7 +2051,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Holiday Peg Game Nav Pill & Full-Screen Isolated Overlay Modal */
+    /* Christmas Peg Board Game Nav Pill & Full-Screen Isolated Overlay Modal */
     .holiday-peg-nav-pill {
       border-color: rgba(245, 200, 76, 0.72) !important;
       background: linear-gradient(135deg, rgba(16, 40, 29, 0.96), rgba(135, 20, 20, 0.88)) !important;
@@ -2200,7 +2200,7 @@
       <a href="#map-section" class="nav-pill">Map</a>
       <a href="/story.html" class="nav-pill" style="border-color:rgba(47,208,216,0.65);color:#cffafe;">Story</a>
       <button type="button" class="nav-pill" id="bday-btn" style="border-color:rgba(250,204,21,0.55);color:#fef08a;">🎂 Nemo Day</button>
-      <button type="button" class="nav-pill holiday-peg-nav-pill" id="btn-open-holiday-peg">★ Holiday Peg Game</button>
+      <button type="button" class="nav-pill holiday-peg-nav-pill" id="btn-open-holiday-peg">★ Christmas Peg Board Game</button>
       <button type="button" class="nav-pill" id="btn-nav-bloop" style="border-color:rgba(56,189,248,0.55);color:#bae6fd;">The Bloop</button>
       <button type="button" class="nav-pill" id="btn-nav-fireballs" style="border-color:rgba(251,113,133,0.5);color:#ffe4e6;">Fireballs</button>
       <a href="#earth-space-portal" class="nav-pill" style="border-color:rgba(168,85,247,0.55);color:#f3e8ff;">Earth-Space</a>
@@ -3275,13 +3275,13 @@
   <!-- Root-Level Toast Notification Banner (Outside Modal so alerts always display) -->
   <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
 
-  <!-- Full-Screen Sandboxed Overlay Modal for Holiday Peg Game -->
-  <div class="holiday-peg-modal" id="holidayPegModal" role="dialog" aria-modal="true" aria-label="Point Nemo Escape Peg Board Game — Holiday Edition">
+  <!-- Full-Screen Sandboxed Overlay Modal for Christmas Peg Board Game -->
+  <div class="holiday-peg-modal" id="holidayPegModal" role="dialog" aria-modal="true" aria-label="Point Nemo Christmas Peg Board Game">
     <div class="holiday-peg-modal-bar">
-      <span class="holiday-peg-modal-title">★ Holiday Peg Game</span>
-      <button type="button" class="holiday-peg-modal-close" id="btnCloseHolidayPeg" aria-label="Close Holiday Peg Game">✕ Close</button>
+      <span class="holiday-peg-modal-title">★ Christmas Peg Board Game</span>
+      <button type="button" class="holiday-peg-modal-close" id="btnCloseHolidayPeg" aria-label="Close Christmas Peg Board Game">✕ Close</button>
     </div>
-    <iframe id="holidayPegFrame" title="Point Nemo Escape Peg Board Game — Holiday Edition" allow="autoplay"></iframe>
+    <iframe id="holidayPegFrame" title="Point Nemo Christmas Peg Board Game" allow="autoplay"></iframe>
   </div>
 
   <!-- Exact Unmodified HTML/CSS/JS of point-nemo-escape-christmas-v2.html -->
@@ -3290,7 +3290,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Point Nemo Escape Peg Board Game — Holiday Edition</title>
+<title>Point Nemo Christmas Peg Board Game</title>
 <style>
   :root {
     --bg-deep: #07140e;
@@ -3708,8 +3708,8 @@
 <div class="app-shell">
   <header>
     <div class="kicker">MERRY CHRISTMAS · WELCOME TO</div>
-    <h1>Point Nemo Escape Peg Board Game</h1>
-    <div class="subtitle">Holiday Edition · 48°52.6′S 123°23.6′W</div>
+    <h1>Point Nemo Christmas Peg Board Game</h1>
+    <div class="subtitle">Christmas Edition · 48°52.6′S 123°23.6′W</div>
   </header>
 
   <div class="controls-grid">
@@ -3724,7 +3724,7 @@
     <button class="pill-btn" id="btnToggleNumbers">Hole numbers: On</button>
     <button class="pill-btn" id="btnToggleSound">Sleigh Bells: On</button>
     <button class="pill-btn" id="btnToggleSnow">Snowfall: On</button>
-    <button class="pill-btn" id="btnRanks">Holiday Ranks</button>
+    <button class="pill-btn" id="btnRanks">Christmas Ranks</button>
   </div>
 
   <div class="status-pills">
@@ -3777,13 +3777,13 @@
   </div>
 
   <div class="objective-footer">
-    <strong>Holiday Objective:</strong> Jump ornament pegs along the grid tracks to leave a single star peg in Center 1 (48°52.6′S 123°23.6′W).
+    <strong>Christmas Objective:</strong> Jump ornament pegs along the grid tracks to leave a single star peg in Center 1 (48°52.6′S 123°23.6′W).
   </div>
 </div>
 
 <div class="modal-backdrop" id="ranksModal">
   <div class="modal-box">
-    <h2>Holiday Navigator Ranks</h2>
+    <h2>Christmas Navigator Ranks</h2>
     <ul class="rank-list">
       <li><span class="r-title">North Star Navigator</span><span>1 peg in Center 1 ★</span></li>
       <li><span class="r-title">Polar Starlight</span><span>1 peg off-center</span></li>
@@ -8540,7 +8540,7 @@
       if (openHolidayBtn && holidayModal && holidayFrame && holidaySource) {
         openHolidayBtn.addEventListener('click', () => {
           if (window.NemoSonifier && typeof window.NemoSonifier.handleExternalMediaLaunch === 'function') {
-            window.NemoSonifier.handleExternalMediaLaunch('Holiday Peg Game');
+            window.NemoSonifier.handleExternalMediaLaunch('Christmas Peg Board Game');
           }
           holidayFrame.srcdoc = holidaySource.textContent.replace('<\\/script>', '<' + '/script>');
           holidayModal.classList.add('open');
