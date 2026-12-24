@@ -5,5 +5,12 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nemo-greetings",
+      "database_id": "5fec9d06-0374-4880-9fd5-c97c41f573d2"
+    }
+  ]
 }
