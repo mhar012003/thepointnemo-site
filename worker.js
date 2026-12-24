@@ -1,3 +1,4 @@
+// Trigger Global Guestbook preview build
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
